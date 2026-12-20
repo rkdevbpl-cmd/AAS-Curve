@@ -1,0 +1,6 @@
+{
+  "name": "Curve Check",
+  "description": "মৌল বিশ্লেষণ ও ক্যালিব্রেশন কার্ভ পরীক্ষণ — Linear regression calibration curve checker for Na, K, Cu, Fe, Zn, and Se.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Curve Check - মৌল কার্ভ পরীক্ষণ</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter and Noto Sans Bengali for crisp mobile typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Use Noto Sans Bengali and Inter across the app */
+    body {
+      font-family: 'Noto Sans Bengali', 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Smooth view transitions */
+    .fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Remove number input spinners for cleaner mobile entry */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col items-center justify-start sm:py-6">
+
+  <!-- Main Mobile-First App Shell -->
+  <div class="w-full max-w-md bg-white sm:rounded-3xl sm:shadow-xl sm:border sm:border-slate-200 min-h-screen sm:min-h-[760px] flex flex-col overflow-hidden">
+
+    <!-- Top App Header -->
+    <header class="bg-gradient-to-r from-teal-700 to-teal-600 text-white px-4 py-4 flex items-center gap-3 shadow-md sticky top-0 z-20">
+      <button
+        id="backBtn"
+        type="button"
+        class="hidden items-center justify-center w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition text-white"
+        aria-label="হোম স্ক্রিনে ফিরে যান"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <div id="appLogo" class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-teal-50" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16M4 15l4-4 4 3 6-7" />
+        </svg>
+      </div>
+
+      <div class="min-w-0 flex-1">
+        <h1 id="headerTitle" class="text-lg font-bold leading-tight truncate">Curve Check</h1>
+        <p id="headerSubtitle" class="text-xs text-teal-100 truncate">মৌল বিশ্লেষণ ও ক্যালিব্রেশন কার্ভ পরীক্ষণ</p>
+      </div>
+    </header>
+
+    <!-- HOME SCREEN: 2x3 Grid of 6 Elements -->
+    <main id="homeScreen" class="flex-1 p-4 flex flex-col justify-between fade-in">
+      <div>
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-slate-800">মৌল নির্বাচন করুন (মোট ৬টি মৌল)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">প্রতিটি বক্সে ট্যাপ করে Absorbance (Abs) মান ও কার্ভ গ্রাফ দেখুন</p>
+        </div>
+
+        <!-- 2x3 Responsive Grid -->
+        <div id="elementGrid" class="grid grid-cols-2 gap-3.5">
+          <!-- Element cards will be injected dynamically by JavaScript -->
+        </div>
+      </div>
+
+      <!-- Subtle Lab Info Footer -->
+      <div class="mt-6 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" />
+          </svg>
+        </div>
+        <p class="text-[11px] leading-relaxed text-slate-600">
+          লিনিয়ার রিগ্রেশন (Linear Regression) পদ্ধতিতে স্বয়ংক্রিয়ভাবে <span class="font-semibold text-slate-800">R²</span>, <span class="font-semibold text-slate-800">Slope (m)</span> ও <span class="font-semibold text-slate-800">Intercept (c)</span> হিসাব করা হয়।
+        </p>
+      </div>
+    </main>
+
+    <!-- DETAIL / CURVE SCREEN -->
+    <main id="detailScreen" class="hidden flex-1 p-4 flex-col gap-4 fade-in overflow-y-auto">
+
+      <!-- Chart Card -->
+      <section class="bg-slate-50 border border-slate-200 rounded-2xl p-3 shadow-sm">
+        <div class="flex items-center justify-between mb-2 px-1">
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" id="chartDot"></span>
+            ক্যালিব্রেশন কার্ভ (Calibration Curve)
+          </h2>
+          <span id="equationBadge" class="text-[11px] font-mono bg-white border border-slate-200 px-2 py-0.5 rounded-lg text-slate-700">
+            y = mx + c
+          </span>
+        </div>
+
+        <!-- Responsive Canvas Container -->
+        <div id="canvasContainer" class="w-full h-56 bg-white rounded-xl border border-slate-200/80 relative overflow-hidden">
+          <canvas id="curveCanvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <div class="flex items-center justify-between mt-2 px-1 text-[11px] text-slate-500">
+          <span>Y-অক্ষ: Absorbance (Abs)</span>
+          <span id="scaleBadge" class="font-medium text-teal-700">Scale: 0 – 3</span>
+        </div>
+      </section>
+
+      <!-- Linear Regression Metrics Card -->
+      <section id="metricsSection" class="grid grid-cols-3 gap-2.5">
+        <div class="bg-teal-50 border border-teal-200/80 rounded-2xl p-3 text-center">
+          <div class="text-[11px] font-medium text-teal-700 mb-0.5">Linearity (R²)</div>
+          <div id="metricR2" class="text-base font-bold text-teal-900 font-mono">0.0000</div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+          <div class="text-[11px] font-medium text-slate-500 mb-0.5">Slope (m)</div>
+          <div id="metricSlope" class="text-base font-bold text-slate-800 font-mono">0.0000</div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+          <div class="text-[11px] font-medium text-slate-500 mb-0.5">Intercept (c)</div>
+          <div id="metricIntercept" class="text-base font-bold text-slate-800 font-mono">0.0000</div>
+        </div>
+      </section>
+
+      <!-- Status / Quality Indicator -->
+      <div id="qualityBanner" class="text-xs px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+        <span id="qualityText">কার্ভের লিনিয়ারিটি অত্যন্ত ভালো।</span>
+      </div>
+
+      <!-- Absorbance Input Boxes -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">ইনপুট প্যারামিটার (Abs মান লিখুন)</h3>
+            <p class="text-[11px] text-slate-500">প্রতিটি স্ট্যান্ডার্ড কনসেন্ট্রেশনের বিপরীতে মান দিন</p>
+          </div>
+          <button
+            type="button"
+            id="resetBtn"
+            class="text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 active:scale-95 transition px-3 py-1.5 rounded-lg"
+          >
+            রিসেট
+          </button>
+        </div>
+
+        <div id="inputsGrid" class="grid grid-cols-3 gap-2.5">
+          <!-- Dynamic input fields inserted here -->
+        </div>
+      </section>
+
+      <!-- Prominent Action Button -->
+      <div class="pb-4 pt-1">
+        <button
+          id="calculateBtn"
+          type="button"
+          class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-teal-700 to-teal-600 hover:from-teal-800 hover:to-teal-700 text-white font-bold text-base shadow-lg shadow-teal-700/20 active:scale-[0.99] transition flex items-center justify-center gap-2"
+        >
+          <span>Result → Curve</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Custom Non-Blocking Toast Message (replaces alert()) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+    কার্ভ সফলভাবে আপডেট হয়েছে
+  </div>
+
+  <script>
+    /**
+     * Element definitions strictly matching the user's hand-drawn UI sketch.
+     * Includes realistic default Absorbance (Abs) sample values for instant preview.
+     */
+    const ELEMENTS = [
+      {
+        symbol: 'Na',
+        nameBn: 'সোডিয়াম',
+        nameEn: 'Sodium (Na)',
+        scale: [0, 1, 2, 3],
+        defaultAbs: [0.00, 0.19, 0.38, 0.56],
+        color: '#0284c7',
+        bgSoft: 'bg-sky-50',
+        borderSoft: 'border-sky-200',
+        textAccent: 'text-sky-700',
+        badgeBg: 'bg-sky-600'
+      },
+      {
+        symbol: 'K',
+        nameBn: 'পটাশিয়াম',
+        nameEn: 'Potassium (K / Al)',
+        scale: [0, 1, 2, 3],
+        defaultAbs: [0.00, 0.24, 0.47, 0.72],
+        color: '#7c3aed',
+        bgSoft: 'bg-violet-50',
+        borderSoft: 'border-violet-200',
+        textAccent: 'text-violet-700',
+        badgeBg: 'bg-violet-600'
+      },
+      {
+        symbol: 'Cu',
+        nameBn: 'তামা / কপার',
+        nameEn: 'Copper (Cu / Mn)',
+        scale: [0, 0.4, 0.6, 0.8, 1, 2],
+        defaultAbs: [0.00, 0.12, 0.18, 0.25, 0.31, 0.61],
+        color: '#d97706',
+        bgSoft: 'bg-amber-50',
+        borderSoft: 'border-amber-200',
+        textAccent: 'text-amber-700',
+        badgeBg: 'bg-amber-600'
+      },
+      {
+        symbol: 'Fe',
+        nameBn: 'লোহা / আয়রন',
+        nameEn: 'Iron (Fe)',
+        scale: [0, 1, 2, 3, 4],
+        defaultAbs: [0.00, 0.15, 0.31, 0.46, 0.60],
+        color: '#dc2626',
+        bgSoft: 'bg-rose-50',
+        borderSoft: 'border-rose-200',
+        textAccent: 'text-rose-700',
+        badgeBg: 'bg-rose-600'
+      },
+      {
+        symbol: 'Zn',
+        nameBn: 'দস্তা / জিঙ্ক',
+        nameEn: 'Zinc (Zn)',
+        scale: [0, 0.4, 0.6, 0.8, 1],
+        defaultAbs: [0.00, 0.16, 0.24, 0.33, 0.41],
+        color: '#0f766e',
+        bgSoft: 'bg-teal-50',
+        borderSoft: 'border-teal-200',
+        textAccent: 'text-teal-700',
+        badgeBg: 'bg-teal-600'
+      },
+      {
+        symbol: 'Se',
+        nameBn: 'সেলেনিয়াম',
+        nameEn: 'Selenium (Se)',
+        scale: [0, 5, 10, 15, 20, 25, 30],
+        defaultAbs: [0.00, 0.09, 0.18, 0.27, 0.35, 0.44, 0.54],
+        color: '#4f46e5',
+        bgSoft: 'bg-indigo-50',
+        borderSoft: 'border-indigo-200',
+        textAccent: 'text-indigo-700',
+        badgeBg: 'bg-indigo-600'
+      }
+    ];
+
+    // DOM References
+    const homeScreen = document.getElementById('homeScreen');
+    const detailScreen = document.getElementById('detailScreen');
+    const elementGrid = document.getElementById('elementGrid');
+    const backBtn = document.getElementById('backBtn');
+    const appLogo = document.getElementById('appLogo');
+    const headerTitle = document.getElementById('headerTitle');
+    const headerSubtitle = document.getElementById('headerSubtitle');
+    const inputsGrid = document.getElementById('inputsGrid');
+    const calculateBtn = document.getElementById('calculateBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const curveCanvas = document.getElementById('curveCanvas');
+    const canvasContainer = document.getElementById('canvasContainer');
+    const chartDot = document.getElementById('chartDot');
+    const scaleBadge = document.getElementById('scaleBadge');
+    const equationBadge = document.getElementById('equationBadge');
+    const metricR2 = document.getElementById('metricR2');
+    const metricSlope = document.getElementById('metricSlope');
+    const metricIntercept = document.getElementById('metricIntercept');
+    const qualityBanner = document.getElementById('qualityBanner');
+    const qualityText = document.getElementById('qualityText');
+    const toast = document.getElementById('toast');
+
+    let activeElement = null;
+    let toastTimer = null;
+
+    /**
+     * Show a brief non-blocking toast notification.
+     */
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 1800);
+    }
+
+    /**
+     * Render the 2x3 grid of element cards on the Home Screen.
+     */
+    function renderHomeGrid() {
+      elementGrid.innerHTML = '';
+      ELEMENTS.forEach((el) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `${el.bgSoft} ${el.borderSoft} border-2 rounded-2xl p-3.5 text-left transition transform active:scale-95 hover:shadow-md flex flex-col justify-between gap-3 w-full`;
+
+        const scaleMin = el.scale[0];
+        const scaleMax = el.scale[el.scale.length - 1];
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between w-full">
+            <div class="w-11 h-11 rounded-xl ${el.badgeBg} text-white font-bold text-lg flex items-center justify-center shadow-sm">
+              ${el.symbol}
+            </div>
+            <!-- Mini Curve Icon -->
+            <svg class="w-10 h-7 ${el.textAccent} opacity-80" viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 21H38" stroke-opacity="0.3"/>
+              <path d="M4 19 L13 15 L23 11 L35 4" />
+              <circle cx="13" cy="15" r="1.8" fill="currentColor" />
+              <circle cx="23" cy="11" r="1.8" fill="currentColor" />
+              <circle cx="35" cy="4" r="1.8" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-bold text-slate-900 text-sm leading-snug">${el.nameBn}</div>
+            <div class="text-[11px] text-slate-500 font-medium">${el.nameEn}</div>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 w-full">
+            <span class="text-[10px] font-semibold ${el.textAccent}">স্কেল: ${scaleMin}–${scaleMax}</span>
+            <span class="text-[11px] font-bold text-slate-700 flex items-center gap-0.5">
+              ওপেন
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </span>
+          </div>
+        `;
+        card.addEventListener('click', () => openElementDetail(el));
+        elementGrid.appendChild(card);
+      });
+    }
+
+    /**
+     * Open the Detail / Curve Screen for the selected element.
+     */
+    function openElementDetail(el) {
+      activeElement = el;
+
+      // Toggle views
+      homeScreen.classList.add('hidden');
+      detailScreen.classList.remove('hidden');
+      detailScreen.classList.add('flex');
+
+      // Update header
+      appLogo.classList.add('hidden');
+      backBtn.classList.remove('hidden');
+      backBtn.classList.add('flex');
+      headerTitle.textContent = `${el.symbol} — ${el.nameBn}`;
+      headerSubtitle.textContent = `স্ট্যান্ডার্ড স্কেল: ${el.scale.join(' - ')}`;
+
+      // Update detail accents
+      chartDot.style.backgroundColor = el.color;
+      scaleBadge.textContent = `X-অক্ষ: ${el.scale[0]} – ${el.scale[el.scale.length - 1]}`;
+
+      // Build input boxes for each standard concentration point
+      buildInputs(el);
+
+      // Draw initial curve after layout renders
+      requestAnimationFrame(() => {
+        updateCurveAndMetrics(false);
+      });
+    }
+
+    /**
+     * Return to the Home Screen.
+     */
+    function goHome() {
+      activeElement = null;
+      detailScreen.classList.add('hidden');
+      detailScreen.classList.remove('flex');
+      homeScreen.classList.remove('hidden');
+
+      backBtn.classList.add('hidden');
+      backBtn.classList.remove('flex');
+      appLogo.classList.remove('hidden');
+      headerTitle.textContent = 'Curve Check';
+      headerSubtitle.textContent = 'মৌল বিশ্লেষণ ও ক্যালিব্রেশন কার্ভ পরীক্ষণ';
+    }
+
+    /**
+     * Generate Absorbance (Abs) input boxes for the element's scale.
+     */
+    function buildInputs(el) {
+      inputsGrid.innerHTML = '';
+      el.scale.forEach((conc, idx) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'flex flex-col';
+        wrapper.innerHTML = `
+          <label for="abs_${idx}" class="text-[11px] font-semibold text-slate-600 mb-1">
+            Conc <span class="text-teal-700">${conc}</span>
+          </label>
+          <input
+            type="number"
+            id="abs_${idx}"
+            step="0.001"
+            inputmode="decimal"
+            value="${el.defaultAbs[idx].toFixed(2)}"
+            placeholder="0.00"
+            class="w-full px-2.5 py-2.5 text-sm font-mono font-semibold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition text-center"
+          />
+        `;
+        inputsGrid.appendChild(wrapper);
+      });
+    }
+
+    /**
+     * Calculate Ordinary Least Squares Linear Regression: y = mx + c and R².
+     */
+    function calculateRegression(xVals, yVals) {
+      const n = xVals.length;
+      if (n < 2) {
+        return { slope: 0, intercept: 0, r2: 0 };
+      }
+
+      const sumX = xVals.reduce((acc, v) => acc + v, 0);
+      const sumY = yVals.reduce((acc, v) => acc + v, 0);
+      const sumXY = xVals.reduce((acc, v, i) => acc + v * yVals[i], 0);
+      const sumXX = xVals.reduce((acc, v) => acc + v * v, 0);
+      const sumYY = yVals.reduce((acc, v) => acc + v * v, 0);
+
+      const denomSlope = n * sumXX - sumX * sumX;
+      const slope = denomSlope === 0 ? 0 : (n * sumXY - sumX * sumY) / denomSlope;
+      const intercept = (sumY - slope * sumX) / n;
+
+      const denomR = Math.sqrt(Math.max(0, (n * sumXX - sumX * sumX) * (n * sumYY - sumY * sumY)));
+      const r = denomR === 0 ? 0 : (n * sumXY - sumX * sumY) / denomR;
+      const r2 = Math.min(1, Math.max(0, r * r));
+
+      return { slope, intercept, r2 };
+    }
+
+    /**
+     * Update metrics UI and redraw the responsive Canvas chart.
+     */
+    function updateCurveAndMetrics(showFeedback = false) {
+      if (!activeElement) return;
+
+      const xVals = activeElement.scale;
+      const yVals = xVals.map((_, idx) => {
+        const inputEl = document.getElementById(`abs_${idx}`);
+        const parsed = parseFloat(inputEl ? inputEl.value : '0');
+        return Number.isFinite(parsed) ? parsed : 0;
+      });
+
+      const { slope, intercept, r2 } = calculateRegression(xVals, yVals);
+
+      // Update Regression Metrics
+      metricR2.textContent = r2.toFixed(4);
+      metricSlope.textContent = slope.toFixed(4);
+      metricIntercept.textContent = intercept.toFixed(4);
+
+      const sign = intercept >= 0 ? '+' : '−';
+      equationBadge.textContent = `y = ${slope.toFixed(3)}x ${sign} ${Math.abs(intercept).toFixed(3)}`;
+
+      // Update Quality Banner
+      if (r2 >= 0.995) {
+        qualityBanner.className = 'text-xs px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-2';
+        qualityText.textContent = `অসাধারণ লিনিয়ারিটি (R² = ${r2.toFixed(4)})। কার্ভটি পরীক্ষার জন্য উপযোগী।`;
+      } else if (r2 >= 0.98) {
+        qualityBanner.className = 'text-xs px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center gap-2';
+        qualityText.textContent = `মোটামুটি ভালো লিনিয়ারিটি (R² = ${r2.toFixed(4)})। মানগুলো আরেকবার যাচাই করুন।`;
+      } else {
+        qualityBanner.className = 'text-xs px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 flex items-center gap-2';
+        qualityText.textContent = `লিনিয়ারিটি কম (R² = ${r2.toFixed(4)})। দয়া করে Abs ইনপুট মানগুলো পুনঃপরীক্ষা করুন।`;
+      }
+
+      // Draw Calibration Curve
+      drawChart(xVals, yVals, slope, intercept, activeElement.color);
+
+      if (showFeedback) {
+        showToast('কার্ভ ও R² সফলভাবে আপডেট হয়েছে');
+      }
+    }
+
+    /**
+     * Draw a crisp, high-DPI responsive HTML5 Canvas calibration curve.
+     */
+    function drawChart(xVals, yVals, slope, intercept, lineColor) {
+      const rect = canvasContainer.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      curveCanvas.width = rect.width * dpr;
+      curveCanvas.height = rect.height * dpr;
+
+      const ctx = curveCanvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      const padLeft = 42;
+      const padRight = 18;
+      const padTop = 18;
+      const padBottom = 32;
+
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const minX = Math.min(...xVals, 0);
+      const maxX = Math.max(...xVals, 1);
+      const maxDataY = Math.max(...yVals, 0.2);
+      const maxY = maxDataY * 1.18;
+      const minY = Math.min(0, ...yVals);
+
+      const xToPx = (x) => padLeft + ((x - minX) / (maxX - minX || 1)) * plotW;
+      const yToPx = (y) => padTop + plotH - ((y - minY) / (maxY - minY || 1)) * plotH;
+
+      // Draw Horizontal Gridlines & Y-axis labels
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      const yTicks = 4;
+      for (let i = 0; i <= yTicks; i++) {
+        const val = minY + ((maxY - minY) / yTicks) * i;
+        const y = yToPx(val);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(width - padRight, y);
+        ctx.stroke();
+        ctx.fillText(val.toFixed(2), padLeft - 6, y);
+      }
+
+      // Draw Vertical Gridlines for each standard point
+      ctx.strokeStyle = '#f1f5f9';
+      xVals.forEach((xv) => {
+        const x = xToPx(xv);
+        ctx.beginPath();
+        ctx.moveTo(x, padTop);
+        ctx.lineTo(x, height - padBottom);
+        ctx.stroke();
+      });
+
+      // Draw Axes
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, padTop);
+      ctx.lineTo(padLeft, height - padBottom);
+      ctx.lineTo(width - padRight, height - padBottom);
+      ctx.stroke();
+
+      // Draw Trendline (Linear Regression Fit)
+      ctx.save();
+      ctx.strokeStyle = lineColor;
+      ctx.globalAlpha = 0.35;
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(xToPx(minX), yToPx(slope * minX + intercept));
+      ctx.lineTo(xToPx(maxX), yToPx(slope * maxX + intercept));
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw Data Connecting Line
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      xVals.forEach((xv, i) => {
+        const x = xToPx(xv);
+        const y = yToPx(yVals[i]);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Draw Data Points & X-axis labels
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      xVals.forEach((xv, i) => {
+        const x = xToPx(xv);
+        const y = yToPx(yVals[i]);
+
+        // White outer ring
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+
+        // Inner colored dot
+        ctx.beginPath();
+        ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = lineColor;
+        ctx.fill();
+
+        // X-axis label
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 10px Inter, sans-serif';
+        ctx.fillText(String(xv), x, height - padBottom + 7);
+      });
+
+      // X-axis Title
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10px Noto Sans Bengali, Inter, sans-serif';
+      ctx.fillText('Concentration (Conc)', padLeft + plotW / 2, height - 12);
+    }
+
+    // Event Listeners
+    backBtn.addEventListener('click', goHome);
+
+    calculateBtn.addEventListener('click', () => {
+      try {
+        updateCurveAndMetrics(true);
+      } catch (err) {
+        showToast('হিসাব করতে সমস্যা হয়েছে');
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      if (!activeElement) return;
+      buildInputs(activeElement);
+      updateCurveAndMetrics(false);
+      showToast('ডিফল্ট মান পুনরুদ্ধার হয়েছে');
+    });
+
+    // Responsive redraw on window resize or orientation change
+    window.addEventListener('resize', () => {
+      if (activeElement && !detailScreen.classList.contains('hidden')) {
+        updateCurveAndMetrics(false);
+      }
+    });
+
+    // Initialize Home Grid on load
+    window.addEventListener('load', () => {
+      renderHomeGrid();
+    });
+  </script>
+</body>
+</html>

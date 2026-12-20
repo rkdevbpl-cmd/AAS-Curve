@@ -1,0 +1,41 @@
+<resources>
+    <string name="app_name">Curve Check</string>
+    <string name="app_subtitle">মৌল বিশ্লেষণ ও ক্যালিব্রেশন কার্ভ পরীক্ষণ</string>
+    <string name="cd_back_home">হোম স্ক্রিনে ফিরে যান</string>
+    <string name="cd_app_logo">Curve Check লোগো</string>
+    <string name="cd_open_element">%1$s কার্ভ খুলুন</string>
+    <string name="cd_calibration_chart">%1$s ক্যালিব্রেশন কার্ভ গ্রাফ</string>
+    <string name="home_section_title">মৌল নির্বাচন করুন (মোট ৬টি মৌল)</string>
+    <string name="home_section_subtitle">প্রতিটি বক্সে ট্যাপ করে Absorbance (Abs) মান ও কার্ভ গ্রাফ দেখুন</string>
+    <string name="home_card_scale">স্কেল: %1$s–%2$s</string>
+    <string name="home_card_open">ওপেন</string>
+    <string name="home_footer_prefix">লিনিয়ার রিগ্রেশন (Linear Regression) পদ্ধতিতে স্বয়ংক্রিয়ভাবে </string>
+    <string name="home_footer_r2">R²</string>
+    <string name="home_footer_mid1">, </string>
+    <string name="home_footer_slope">Slope (m)</string>
+    <string name="home_footer_mid2"> ও </string>
+    <string name="home_footer_intercept">Intercept (c)</string>
+    <string name="home_footer_suffix"> হিসাব করা হয়।</string>
+    <string name="detail_header_title">%1$s — %2$s</string>
+    <string name="detail_header_subtitle">স্ট্যান্ডার্ড স্কেল: %1$s</string>
+    <string name="detail_chart_title">ক্যালিব্রেশন কার্ভ (Calibration Curve)</string>
+    <string name="detail_chart_y_axis">Y-অক্ষ: Absorbance (Abs)</string>
+    <string name="detail_chart_x_scale">X-অক্ষ: %1$s – %2$s</string>
+    <string name="detail_chart_x_title">Concentration (Conc)</string>
+    <string name="detail_chart_legend_data">Data</string>
+    <string name="detail_chart_legend_fit">Trendline</string>
+    <string name="metric_r2_label">Linearity (R²)</string>
+    <string name="metric_slope_label">Slope (m)</string>
+    <string name="metric_intercept_label">Intercept (c)</string>
+    <string name="quality_excellent">অসাধারণ লিনিয়ারিটি (R² = %1$s)। কার্ভটি পরীক্ষার জন্য উপযোগী।</string>
+    <string name="quality_moderate">মোটামুটি ভালো লিনিয়ারিটি (R² = %1$s)। মানগুলো আরেকবার যাচাই করুন।</string>
+    <string name="quality_poor">লিনিয়ারিটি কম (R² = %1$s)। দয়া করে Abs ইনপুট মানগুলো পুনঃপরীক্ষা করুন।</string>
+    <string name="input_section_title">ইনপুট প্যারামিটার (Abs মান লিখুন)</string>
+    <string name="input_section_subtitle">প্রতিটি স্ট্যান্ডার্ড কনসেন্ট্রেশনের বিপরীতে মান দিন</string>
+    <string name="input_conc_label">Conc %1$s</string>
+    <string name="btn_reset">রিসেট</string>
+    <string name="btn_calculate">Result → Curve</string>
+    <string name="toast_curve_updated">কার্ভ ও R² সফলভাবে আপডেট হয়েছে</string>
+    <string name="toast_reset_done">ডিফল্ট মান পুনরুদ্ধার হয়েছে</string>
+    <string name="toast_calc_error">হিসাব করতে সমস্যা হয়েছে</string>
+</resources>
